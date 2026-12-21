@@ -1,0 +1,73 @@
+---
+import club from "../data/club.js";
+import { configuredSiteUrl } from "../lib/text.js";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import "../styles/fonts.css";
+import "../styles/global.css";
+
+const {
+  title = club.seo.title,
+  description = club.seo.description,
+  path = "/",
+  robots = "index, follow",
+  jsonLd = null,
+} = Astro.props;
+
+const siteUrl = configuredSiteUrl(club.siteUrl);
+const canonical = siteUrl ? new URL(path, `${siteUrl}/`).href : null;
+const ogImage = siteUrl ? new URL("/og.png", `${siteUrl}/`).href : "/og.png";
+const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replaceAll("<", "\\u003c") : null;
+const imageAlt = `${club.name}, a public speaking club in Dublin.`;
+---
+
+<!doctype html>
+<html lang={club.language}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content={robots} />
+    <meta name="author" content={club.name} />
+    <meta name="theme-color" content="#004165" />
+    <meta name="color-scheme" content="light" />
+    <meta name="format-detection" content="telephone=no" />
+    <meta name="geo.region" content="IE-D" />
+    <meta name="geo.placename" content={club.city} />
+    <meta name="geo.position" content={`${club.venue.lat};${club.venue.lon}`} />
+    {canonical && <link rel="canonical" href={canonical} />}
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_IE" />
+    <meta property="og:site_name" content={club.name} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:alt" content={imageAlt} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={imageAlt} />
+    <link rel="icon" href="/toastmasters-international-logo.png" type="image/png" />
+    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    {jsonLdText && <script type="application/ld+json" set:html={jsonLdText} />}
+    <script is:inline>
+      document.documentElement.classList.add("js");
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <Header />
+    <slot />
+    <Footer />
+    <script>
+      import "../scripts/site.js";
+    </script>
+  </body>
+</html>

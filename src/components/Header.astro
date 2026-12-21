@@ -1,0 +1,33 @@
+---
+import club from "../data/club.js";
+---
+
+<header class="site-header" id="top">
+  <div class="wrap mast-top">
+    <a class="wordmark" href="/#top">
+      <img
+        class="brand-logo"
+        src={club.logo.src}
+        alt={club.logo.alt}
+        width={club.logo.width}
+        height={club.logo.height}
+      />
+      <span>
+        <span class="wordmark-name">{club.name}</span>
+        <span class="wordmark-sub">{club.tagline}</span>
+      </span>
+    </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu">
+      <span class="bars" aria-hidden="true"></span>
+    </button>
+    <nav id="site-nav" class="nav" aria-label="Sections">
+      {
+        club.nav.map((item) => (
+          <a href={item.href}>{item.label}</a>
+        ))
+      }
+      <a class="button nav-cta" href={club.hero.primaryCta.href}>{club.hero.primaryCta.label}</a>
+    </nav>
+    <a class="button header-cta" href={club.hero.primaryCta.href}>{club.hero.primaryCta.label}</a>
+  </div>
+</header>

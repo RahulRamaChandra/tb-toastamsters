@@ -1,0 +1,28 @@
+{
+  "name": "temple-bar-toastmasters",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Public website for Temple Bar Toastmasters, a Toastmasters club in Dublin.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "ASTRO_TELEMETRY_DISABLED=1 astro dev --host 127.0.0.1 --port 4321",
+    "build": "ASTRO_TELEMETRY_DISABLED=1 astro build",
+    "preview": "ASTRO_TELEMETRY_DISABLED=1 astro preview --host 127.0.0.1 --port 4321",
+    "test": "node --test",
+    "assets": "node scripts/render-assets.mjs",
+    "check": "node --test && astro build && node scripts/check-dist.mjs",
+    "screenshots": "node scripts/verify.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/montserrat": "^5.3.1",
+    "@fontsource-variable/source-sans-3": "^5.3.2",
+    "astro": "^5.16.6"
+  },
+  "devDependencies": {
+    "axe-core": "^4.10.3",
+    "playwright-core": "^1.57.0"
+  }
+}

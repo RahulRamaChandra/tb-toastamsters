@@ -1,0 +1,19 @@
+---
+import Base from "../layouts/Base.astro";
+import club from "../data/club.js";
+---
+
+<Base
+  title={`Page not found | ${club.name}`}
+  description="That address is not part of the Temple Bar Toastmasters site."
+  robots="noindex"
+>
+  <main id="main" tabindex="-1" class="page-miss">
+    <div class="wrap">
+      <p class="kicker">404</p>
+      <h1>This page is not on the programme.</h1>
+      <p>That address is not part of the {club.name} site.</p>
+      <p><a class="button" href="/">Back to the club</a></p>
+    </div>
+  </main>
+</Base>
