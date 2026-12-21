@@ -28,9 +28,9 @@ const club = {
     height: 248,
   },
 
-  // TODO: set the public website address before launch. No slash at the end.
-  // Example shape (replace the whole value): "https://your-domain.example"
-  siteUrl: "https://tb-toastmasters.ie",
+  // Public preview address, including the GitHub Pages project path. No slash at the end.
+  // Custom domain tb-toastmasters.ie stays unused until the club approves DNS.
+  siteUrl: "https://rahulramachandra.github.io/tb-toastamsters",
 
   seo: {
     title: "Temple Bar Toastmasters | Dublin public speaking club",

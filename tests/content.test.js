@@ -6,6 +6,7 @@ import { directionsUrl, osmEmbedUrl } from "../src/lib/maps.js";
 import { upcomingMeetings } from "../src/lib/meetings.js";
 import { renderMeetingCards } from "../src/lib/render-meetings.js";
 import { buildSchema } from "../src/lib/schema.js";
+import { absoluteFromSiteUrl, withBase } from "../src/lib/paths.js";
 import { formatChartered, guestFeeLine, isConfiguredEmail, isTodo } from "../src/lib/text.js";
 
 test("published facts stay in the config and are not mixed with private contact details", () => {
@@ -46,7 +47,7 @@ test("published facts stay in the config and are not mixed with private contact 
   assert.equal(isTodo(club.contact.email), true);
   assert.equal(isConfiguredEmail(club.contact.email), false);
   assert.equal(isTodo(club.fees.membership.value), true);
-  assert.equal(club.siteUrl, "https://tb-toastmasters.ie");
+  assert.equal(club.siteUrl, "https://rahulramachandra.github.io/tb-toastamsters");
   assert.equal(club.tagline, "Where Leaders Are Made");
   assert.equal(club.logo.src, "/toastmasters-international-logo.png");
   assert.equal(club.logo.alt, "Toastmasters International");
@@ -105,6 +106,24 @@ test("meeting cards escape text and link the 15 December 2026 evening", () => {
   });
   assert.match(ics, /DTSTART:20261215T190000Z/);
   assert.match(ics, /56 Aungier Street/);
+});
+
+test("preview URLs keep the GitHub Pages project path", () => {
+  assert.equal(withBase("/", "/tb-toastamsters/"), "/tb-toastamsters/");
+  assert.equal(withBase("/#top", "/tb-toastamsters/"), "/tb-toastamsters/#top");
+  assert.equal(
+    withBase("/toastmasters-international-logo.png", "/tb-toastamsters/"),
+    "/tb-toastamsters/toastmasters-international-logo.png",
+  );
+  assert.equal(withBase("#main", "/tb-toastamsters/"), "#main");
+  assert.equal(
+    absoluteFromSiteUrl(club.siteUrl, "/"),
+    "https://rahulramachandra.github.io/tb-toastamsters/",
+  );
+  assert.equal(
+    absoluteFromSiteUrl(club.siteUrl, "/og.png"),
+    "https://rahulramachandra.github.io/tb-toastamsters/og.png",
+  );
 });
 
 test("the map pin is the Carmelite Community Centre on Aungier Street", () => {

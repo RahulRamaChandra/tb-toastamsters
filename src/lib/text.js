@@ -11,7 +11,7 @@ export function isConfiguredEmail(value) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(value).trim());
 }
 
-/** Absolute site origin when club.siteUrl has been set. Otherwise null. */
+/** Absolute public site URL when club.siteUrl has been set. Otherwise null. */
 export function configuredSiteUrl(siteUrl) {
   if (isTodo(siteUrl)) return null;
   const trimmed = String(siteUrl).trim().replace(/\/+$/, "");

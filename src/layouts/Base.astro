@@ -1,5 +1,6 @@
 ---
 import club from "../data/club.js";
+import { absoluteFromSiteUrl, withBase } from "../lib/paths.js";
 import { configuredSiteUrl } from "../lib/text.js";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
@@ -15,8 +16,8 @@ const {
 } = Astro.props;
 
 const siteUrl = configuredSiteUrl(club.siteUrl);
-const canonical = siteUrl ? new URL(path, `${siteUrl}/`).href : null;
-const ogImage = siteUrl ? new URL("/og.png", `${siteUrl}/`).href : "/og.png";
+const canonical = siteUrl ? absoluteFromSiteUrl(siteUrl, path) : null;
+const ogImage = siteUrl ? absoluteFromSiteUrl(siteUrl, "/og.png") : withBase("/og.png");
 const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replaceAll("<", "\\u003c") : null;
 const imageAlt = `${club.name}, a public speaking club in Dublin.`;
 ---
@@ -52,10 +53,10 @@ const imageAlt = `${club.name}, a public speaking club in Dublin.`;
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
     <meta name="twitter:image:alt" content={imageAlt} />
-    <link rel="icon" href="/toastmasters-international-logo.png" type="image/png" />
-    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="icon" href={withBase("/toastmasters-international-logo.png")} type="image/png" />
+    <link rel="icon" href={withBase("/favicon-32.png")} type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href={withBase("/apple-touch-icon.png")} />
+    <link rel="manifest" href={withBase("/site.webmanifest")} />
     {jsonLdText && <script type="application/ld+json" set:html={jsonLdText} />}
     <script is:inline>
       document.documentElement.classList.add("js");

@@ -1,8 +1,12 @@
-import { readFileSync, statSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import club from "../src/data/club.js";
 import { meetingsSignature, presentMeeting, upcomingMeetings } from "../src/lib/meetings.js";
 
 const html = readFileSync(new URL("../dist/index.html", import.meta.url), "utf8");
+const notFound = readFileSync(new URL("../dist/404.html", import.meta.url), "utf8");
+const manifest = JSON.parse(readFileSync(new URL("../dist/site.webmanifest", import.meta.url), "utf8"));
+const previewBase = "/tb-toastamsters";
+const previewUrl = "https://rahulramachandra.github.io/tb-toastamsters";
 
 const required = [
   "Visit as a guest",
@@ -37,6 +41,13 @@ const required = [
   "Placeholder",
   "This form is not connected yet",
   "Skip to content",
+  `${previewUrl}/`,
+  `${previewUrl}/og.png`,
+  `${previewBase}/toastmasters-international-logo.png`,
+  `${previewBase}/favicon-32.png`,
+  `${previewBase}/apple-touch-icon.png`,
+  `${previewBase}/site.webmanifest`,
+  `${previewBase}/_astro/`,
 ];
 
 const missing = required.filter((value) => !html.includes(value));
@@ -64,6 +75,44 @@ if (!html.includes(next.heading) || !html.includes(next.kicker)) {
 }
 if (!html.includes(`data-signature="${meetingsSignature(upcomingMeetings(club.schedule, new Date()))}"`)) {
   console.error("Meeting list signature does not match the calculator.");
+  process.exit(1);
+}
+
+function rootAbsolutePaths(markup) {
+  return [...markup.matchAll(/\s(?:href|src)="(\/[^"]*)"/g)].map((match) => match[1]);
+}
+
+for (const [label, markup] of [
+  ["index.html", html],
+  ["404.html", notFound],
+]) {
+  const stray = rootAbsolutePaths(markup).filter(
+    (path) => path !== previewBase && !path.startsWith(`${previewBase}/`),
+  );
+  if (stray.length) {
+    console.error(`${label} has root-absolute paths outside ${previewBase}/:\n` + stray.join("\n"));
+    process.exit(1);
+  }
+}
+
+if (!notFound.includes(`href="${previewBase}/"`)) {
+  console.error("404 page does not link back to the club under the project path.");
+  process.exit(1);
+}
+
+if (manifest.start_url !== `${previewBase}/` || manifest.scope !== `${previewBase}/`) {
+  console.error("Web manifest start_url or scope is not under the project path.");
+  process.exit(1);
+}
+for (const icon of manifest.icons) {
+  if (!String(icon.src).startsWith(`${previewBase}/`)) {
+    console.error(`Web manifest icon is outside the project path: ${icon.src}`);
+    process.exit(1);
+  }
+}
+
+if (existsSync(new URL("../dist/CNAME", import.meta.url))) {
+  console.error("dist/CNAME is present; GitHub Pages would bind the custom domain.");
   process.exit(1);
 }
 

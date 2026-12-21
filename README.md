@@ -16,7 +16,7 @@ Before the site is shared, search that file for `TODO`. Three placeholders are w
 
 | Field | What to put there |
 | --- | --- |
-| `siteUrl` | The public address of this website, starting with `https://`, with no slash at the end. This turns on the canonical link and makes social-media previews use a full image address. |
+| `siteUrl` | The public address of this website, starting with `https://`, with no slash at the end. Include the GitHub Pages project path while the site is previewed at `https://rahulramachandra.github.io/tb-toastamsters`. This turns on the canonical link and makes social-media previews use a full image address. |
 | `contact.email` | A club email address. Until this is a real address, the contact form tells visitors to use Meetup. Do not add a personal phone number. |
 | `fees.membership` | The membership fee the club wants to publish. Leave `TODO` if the figure is not confirmed. Do not guess a number. The page shows “To be added” while it is `TODO`. |
 
@@ -43,7 +43,7 @@ npm install
 npm run dev
 ```
 
-Open http://127.0.0.1:4321
+Open http://127.0.0.1:4321/tb-toastamsters/
 
 Stop the server with Ctrl+C.
 
@@ -64,6 +64,8 @@ npm test
 You do not need the tests for a wording change. Run them after you change the schedule.
 
 ## Publish the site
+
+The preview build is configured for the GitHub Pages project URL `https://rahulramachandra.github.io/tb-toastamsters`. `astro.config.mjs` sets `site` and `base` for that path, and `public/CNAME` is omitted so Pages does not bind `tb-toastmasters.ie`.
 
 Build the files you will upload:
 
@@ -112,7 +114,7 @@ Then set `siteUrl` to the address they give you and push once more.
 ```bash
 npm test          # date calculator, content checks, colour contrast
 npm run build     # write dist/
-npm run preview   # serve dist/ at http://127.0.0.1:4321
+npm run preview   # serve dist/ at http://127.0.0.1:4321/tb-toastamsters/
 npm run assets    # redraw the social image and icons (needs Google Chrome)
 npm run screenshots
 ```
