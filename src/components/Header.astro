@@ -1,13 +1,14 @@
 ---
 import club from "../data/club.js";
+import { withBase } from "../lib/paths.js";
 ---
 
 <header class="site-header" id="top">
   <div class="wrap mast-top">
-    <a class="wordmark" href="/#top">
+    <a class="wordmark" href={withBase("/#top")}>
       <img
         class="brand-logo"
-        src={club.logo.src}
+        src={withBase(club.logo.src)}
         alt={club.logo.alt}
         width={club.logo.width}
         height={club.logo.height}

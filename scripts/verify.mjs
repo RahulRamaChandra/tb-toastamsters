@@ -7,7 +7,7 @@ import { presentMeeting, upcomingMeetings } from "../src/lib/meetings.js";
 
 const require = createRequire(import.meta.url);
 const axePath = require.resolve("axe-core/axe.min.js");
-const baseUrl = process.env.SITE_URL || "http://127.0.0.1:4321";
+const baseUrl = process.env.SITE_URL || "http://127.0.0.1:4321/tb-toastamsters/";
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const shotDir = path.join(root, "docs", "screenshots");
 const artifactDir = "/opt/cursor/artifacts";

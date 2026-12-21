@@ -1,6 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import club from "../data/club.js";
+import { withBase } from "../lib/paths.js";
 ---
 
 <Base
@@ -13,7 +14,7 @@ import club from "../data/club.js";
       <p class="kicker">404</p>
       <h1>This page is not on the programme.</h1>
       <p>That address is not part of the {club.name} site.</p>
-      <p><a class="button" href="/">Back to the club</a></p>
+      <p><a class="button" href={withBase("/")}>Back to the club</a></p>
     </div>
   </main>
 </Base>
