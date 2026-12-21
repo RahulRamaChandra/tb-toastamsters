@@ -1,0 +1,334 @@
+---
+import club from "../data/club.js";
+import Base from "../layouts/Base.astro";
+import ExternalLink from "../components/ExternalLink.astro";
+import { directionsUrl, osmEmbedUrl, osmPlaceUrl } from "../lib/maps.js";
+import { meetingsSignature, presentMeeting, scheduleSentence, upcomingMeetings } from "../lib/meetings.js";
+import { renderMeetingCards } from "../lib/render-meetings.js";
+import { buildSchema } from "../lib/schema.js";
+import { formatChartered, guestFeeLine, isConfiguredEmail, isTodo } from "../lib/text.js";
+
+const charteredLabel = formatChartered(club.chartered);
+const scheduleLine = scheduleSentence(club.schedule);
+const feeLine = guestFeeLine(club.fees);
+const meetings = upcomingMeetings(club.schedule);
+const next = presentMeeting(meetings[0], 0);
+const cardsHtml = renderMeetingCards(meetings, club);
+const signature = meetingsSignature(meetings);
+const ticketSig = `${meetings[0].start.toISOString()}|${meetings[0].status}`;
+const mapEmbed = osmEmbedUrl(club.venue.lat, club.venue.lon);
+const mapLink = osmPlaceUrl(club.venue.lat, club.venue.lon);
+const directions = directionsUrl(club.venue);
+const emailReady = isConfiguredEmail(club.contact.email);
+const membershipTodo = isTodo(club.fees.membership.value);
+const jsonLd = buildSchema(club, meetings[0]);
+const mapTitle = `Map showing ${club.venue.name}, ${club.venue.street}, ${club.venue.locality}`;
+---
+
+<Base title={club.seo.title} description={club.seo.description} path="/" jsonLd={jsonLd}>
+  <main id="main" tabindex="-1">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="wrap hero-grid">
+        <div>
+          <h1 id="hero-title">
+            <span class="club-name">{club.name}<span class="sr-only">. </span></span>
+            <span class="invite">{club.tagline}</span>
+          </h1>
+          <p class="lede">{club.hero.lede}</p>
+          <p class="schedule-line">{scheduleLine}</p>
+          <div class="cta-row">
+            <a class="button" href={club.hero.primaryCta.href}>{club.hero.primaryCta.label}</a>
+            <a class="button button-secondary" href={club.hero.secondaryCta.href}>{club.hero.secondaryCta.label}</a>
+          </div>
+        </div>
+        <aside class="ticket" id="next-meeting" data-ticket-sig={ticketSig} aria-labelledby="ticket-kicker">
+          <p class="kicker" id="ticket-kicker">{next.kicker}</p>
+          <p class="ticket-day" id="ticket-day">{next.parts.day}</p>
+          <p class="ticket-month" id="ticket-month">{next.monthLine}</p>
+          <p class="ticket-line" id="ticket-line">{next.parts.weekday} · {club.schedule.timeRange}</p>
+          <div class="ticket-rule" aria-hidden="true"></div>
+          <p class="ticket-place">
+            <span class="ticket-place-name">{club.venue.name}</span>
+            <span>{club.venue.street}</span>
+            <span>{club.venue.locality} · {club.venue.eircode}</span>
+          </p>
+          <p class="ticket-fee">{feeLine}</p>
+          <ExternalLink class="button button-secondary" href={directions}>Get directions</ExternalLink>
+        </aside>
+      </div>
+    </section>
+
+    <div class="wrap">
+      <dl class="fact-strip">
+        <div>
+          <dt>Club number</dt>
+          <dd>{club.clubNumber}</dd>
+        </div>
+        <div>
+          <dt>Chartered</dt>
+          <dd>{charteredLabel}</dd>
+        </div>
+        <div>
+          <dt>District · Area</dt>
+          <dd>{club.district} · {club.area}</dd>
+        </div>
+        <div>
+          <dt>Meetup</dt>
+          <dd>
+            <ExternalLink href={club.links.meetup}>
+              {club.links.meetupRating} rating · {club.links.meetupMembers} members
+            </ExternalLink>
+          </dd>
+        </div>
+      </dl>
+    </div>
+
+    <section class="section" id="about" aria-labelledby="about-title">
+      <div class="wrap">
+        <div class="section-intro">
+          <p class="kicker">The club</p>
+          <h2 id="about-title">About the club</h2>
+          <div class="prose">
+            <p>
+              {club.name} is a Toastmasters International club in {club.city}, {club.country}. Toastmasters International
+              lists the club as {club.officialListingName}, club number {club.clubNumber}, in District {club.district},
+              Area {club.area}.
+            </p>
+            <p>
+              The club was chartered on {charteredLabel}. Meetings are {club.meetingFormat.toLowerCase()} at {club.venue.name}
+              ({club.venue.alsoKnownAs}), {club.venue.street}, {club.venue.locality}, {club.venue.eircode}.
+            </p>
+          </div>
+        </div>
+        <div class="split-lists">
+          <div>
+            <h3 class="subhead">Why people come</h3>
+            <ul class="benefit-list">
+              {
+                club.benefits.map((item, index) => (
+                  <li>
+                    <span class="benefit-index" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+                    <span>{item}</span>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+          <div>
+            <h3 class="subhead">How the club helps</h3>
+            <ul class="help-list">
+              {club.howWeHelp.map((item) => <li>{item}</li>)}
+            </ul>
+          </div>
+        </div>
+        <ul class="link-row">
+          <li><ExternalLink href={club.links.meetup}>Meetup group</ExternalLink></li>
+          <li><ExternalLink href={club.links.toastmasters}>Toastmasters International club page</ExternalLink></li>
+          <li><ExternalLink href={club.links.linkedin}>LinkedIn</ExternalLink></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="welcome-banner" aria-label="Who can visit">
+      <div class="wrap">
+        <p>{club.welcome}</p>
+      </div>
+    </section>
+
+    <section class="section band" id="meeting" aria-labelledby="meeting-title">
+      <div class="wrap">
+        <div class="section-intro">
+          <p class="kicker">The evening</p>
+          <h2 id="meeting-title">What happens at a meeting</h2>
+          <p class="prose-lead">{club.agendaIntro}</p>
+          <p class="prose-lead">The evening runs {club.schedule.timeRange}.</p>
+        </div>
+        <ol class="agenda">
+          {
+            club.agenda.map((item) => (
+              <li>
+                <h3>{item.title}</h3>
+                <p>{item.text}</p>
+              </li>
+            ))
+          }
+        </ol>
+        <div class="roles-block">
+          <h3 class="subhead">Roles</h3>
+          <p class="prose-lead">{club.rolesIntro}</p>
+          <ul class="roles">
+            {
+              club.roles.map((item) => (
+                <li>
+                  <h3>{item.title}</h3>
+                  <p>{item.text}</p>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="upcoming" aria-labelledby="upcoming-title">
+      <div class="wrap">
+        <div class="section-intro">
+          <p class="kicker">Visit as a guest</p>
+          <h2 id="upcoming-title">Upcoming meetings</h2>
+          <p class="prose-lead">{scheduleLine}</p>
+          <p class="prose-lead">{feeLine} Dates follow the 1st and 3rd {club.schedule.weekday} and are calculated in Irish time.</p>
+        </div>
+        <p id="meeting-error" class="placeholder-note" hidden>
+          The next dates could not be calculated in this browser. Please check the Meetup group.
+        </p>
+        <ol id="meeting-list" class="meeting-list" data-signature={signature} set:html={cardsHtml}></ol>
+        <noscript>
+          <p class="noscript-note">
+            These dates were calculated when the site was last published. With JavaScript turned on, the page refreshes
+            them in Irish time. You can also check the <a href={club.links.meetup}>Meetup group</a>.
+          </p>
+        </noscript>
+      </div>
+    </section>
+
+    <section class="section band" id="membership" aria-labelledby="fees-title">
+      <div class="wrap">
+        <div class="section-intro">
+          <p class="kicker">Guest entry</p>
+          <h2 id="fees-title">Membership & fees</h2>
+          <p class="prose-lead">{club.welcome}</p>
+          <p class="prose-lead">{feeLine}</p>
+        </div>
+        <div class="price-grid">
+          <article class="price-card">
+            <h3>{club.fees.firstVisit.label}</h3>
+            <p class="price-value">{club.fees.firstVisit.value}</p>
+            <p>{club.fees.firstVisit.detail}</p>
+          </article>
+          <article class="price-card">
+            <h3>{club.fees.laterVisit.label}</h3>
+            <p class="price-value">{club.fees.laterVisit.value}</p>
+            <p>{club.fees.laterVisit.detail}</p>
+          </article>
+          {
+            membershipTodo ? (
+              <article class="price-card is-placeholder">
+                <p class="kicker">Placeholder</p>
+                <h3>{club.fees.membership.label}</h3>
+                <p class="price-value is-long">To be added</p>
+                <p>Annual membership fees are not published on this page yet.</p>
+              </article>
+            ) : (
+              <article class="price-card">
+                <h3>{club.fees.membership.label}</h3>
+                <p class:list={["price-value", club.fees.membership.value.length > 12 && "is-long"]}>
+                  {club.fees.membership.value}
+                </p>
+                {!isTodo(club.fees.membership.detail) && <p>{club.fees.membership.detail}</p>}
+              </article>
+            )
+          }
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="location" aria-labelledby="location-title">
+      <div class="wrap location-grid">
+        <div>
+          <p class="kicker">Find the room</p>
+          <h2 id="location-title">Location</h2>
+          <address class="venue-address">
+            <span class="venue-name">{club.venue.name}</span>
+            <span>{club.venue.alsoKnownAs}</span>
+            <span>{club.venue.street}</span>
+            <span>{club.venue.locality}</span>
+            <span>{club.venue.eircode}</span>
+            <span>{club.venue.country}</span>
+          </address>
+          <p class="prose-lead location-note">{scheduleLine}</p>
+          <div class="cta-row address-actions">
+            <ExternalLink class="button" href={directions}>Get directions</ExternalLink>
+            <ExternalLink href={mapLink}>Open in OpenStreetMap</ExternalLink>
+          </div>
+        </div>
+        <div>
+          <div class="map-frame">
+            <iframe title={mapTitle} src={mapEmbed} loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+          </div>
+          <p class="map-note">
+            Map data from OpenStreetMap contributors. The pin marks the Carmelite Community Centre at {club.venue.street}.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section band" id="faq" aria-labelledby="faq-title">
+      <div class="wrap">
+        <p class="kicker">Questions</p>
+        <h2 id="faq-title">FAQ</h2>
+        <div class="faq">
+          {
+            club.faq.map((item) => (
+              <details>
+                <summary>{item.question}</summary>
+                <p>{item.answer}</p>
+              </details>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="contact" aria-labelledby="contact-title">
+      <div class="wrap contact-grid">
+        <div>
+          <p class="kicker">Get in touch</p>
+          <h2 id="contact-title">Contact</h2>
+          <p class="contact-copy">
+            {club.contact.organiser} is the {club.contact.role.toLowerCase()}. The public way to reach the club is the Meetup group.
+          </p>
+          <ExternalLink id="meetup-contact" class="button" href={club.links.meetup}>Meetup group</ExternalLink>
+          <p class="meetup-stat">{club.links.meetupRating} rating · {club.links.meetupMembers} members</p>
+        </div>
+        <div>
+          <!-- TODO: contact email is set in src/data/club.js -->
+          {
+            emailReady ? (
+              <p id="form-help" class="contact-copy">
+                Send a message and your email app will open. This website does not store what you write.
+              </p>
+            ) : (
+              <div class="placeholder-note" id="form-note">
+                <strong>Placeholder</strong>
+                <p>This form is not connected yet. Please use the Meetup group to reach the organiser.</p>
+              </div>
+            )
+          }
+          <form id="contact-form" novalidate aria-describedby={emailReady ? "form-help" : "form-note"}>
+            <div class="form-row">
+              <div class="field">
+                <label for="guest-name">Your name</label>
+                <input id="guest-name" name="name" type="text" autocomplete="name" required maxlength="120" aria-errormessage="guest-name-error" />
+                <p id="guest-name-error" class="field-error" aria-live="polite"></p>
+              </div>
+              <div class="field">
+                <label for="guest-email">Your email</label>
+                <input id="guest-email" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="160" aria-errormessage="guest-email-error" />
+                <p id="guest-email-error" class="field-error" aria-live="polite"></p>
+              </div>
+            </div>
+            <div class="field">
+              <label for="guest-message">Message</label>
+              <textarea id="guest-message" name="message" required maxlength="2000" rows="5" aria-errormessage="guest-message-error"></textarea>
+              <p id="guest-message-error" class="field-error" aria-live="polite"></p>
+            </div>
+            <div class="form-actions">
+              <button class="button" type="submit">Send message</button>
+            </div>
+            <p id="form-status" class="form-status" role="status"></p>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+</Base>

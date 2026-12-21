@@ -1,0 +1,29 @@
+{
+  "name": "Temple Bar Toastmasters",
+  "short_name": "Temple Bar",
+  "description": "Public speaking club meeting in Dublin on the 1st and 3rd Tuesday.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#004165",
+  "lang": "en-IE",
+  "icons": [
+    {
+      "src": "/toastmasters-international-logo.png",
+      "sizes": "296x248",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/favicon-32.png",
+      "sizes": "32x32",
+      "type": "image/png"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

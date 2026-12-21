@@ -1,0 +1,33 @@
+---
+import club from "../data/club.js";
+import ExternalLink from "./ExternalLink.astro";
+import { formatChartered } from "../lib/text.js";
+
+const year = new Date().getFullYear();
+const chartered = formatChartered(club.chartered);
+---
+
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div>
+      <p class="footer-name">{club.name}</p>
+      <p class="footer-motto">{club.tagline}</p>
+      <p class="footer-meta">Club {club.clubNumber} · District {club.district} · Area {club.area}</p>
+      <p class="footer-meta">Chartered {chartered} · {club.city}, {club.country}</p>
+      <p class="footer-meta">Listed as {club.officialListingName}</p>
+    </div>
+    <div>
+      <p class="footer-label">Find the club</p>
+      <ul class="footer-links">
+        <li><ExternalLink href={club.links.meetup}>Meetup group</ExternalLink></li>
+        <li><ExternalLink href={club.links.toastmasters}>Toastmasters International club page</ExternalLink></li>
+        <li><ExternalLink href={club.links.linkedin}>LinkedIn</ExternalLink></li>
+        <li><a href="#top">Back to top</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="wrap">
+    <p class="disclaimer">{club.disclaimer}</p>
+    <p class="footer-copy">© {year} {club.name}.</p>
+  </div>
+</footer>
